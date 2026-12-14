@@ -1395,10 +1395,14 @@ function renderClanBundleParts(cid, clanTeams, accs, logs, statsData){
     const clanTotalGlory = Number(cInfo.total_glory || 0);
     const clanWeeklyGlory = Number(cInfo.weekly_glory || 0);
     const weeklyGained = Number(cInfo.weekly_gained || 0);
-    const guildBadgeId = Number(cInfo.badge_id || 0);
+    // Free Fire's live clan-info response commonly names this field
+    // clan_badge_id; older/local responses may use badge_id or camelCase.
+    const rawGuildBadgeId = cInfo.badge_id ?? cInfo.clan_badge_id ?? cInfo.badgeId ?? cInfo.clanBadgeId ?? 0;
+    const guildBadgeId = Number.parseInt(String(rawGuildBadgeId).trim(), 10) || 0;
+    // Keep the request tied to this guild's own badge, not a shared placeholder.
     const guildEmblemSrc = guildBadgeId > 0
-        ? `/api/clan/emblem?badge_id=${encodeURIComponent(guildBadgeId)}`
-        : "../assets/guild-emblem.png?v=3";
+        ? `/api/clan/emblem?badge_id=${encodeURIComponent(guildBadgeId)}&clan_id=${encodeURIComponent(cid)}&v=1`
+        : "../assets/guild-emblem.png?v=4";
 
     let groupGlorySum = 0;
     let groupGainedSum = 0;
